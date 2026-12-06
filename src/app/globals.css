@@ -1,0 +1,3 @@
+@import 'tailwindcss';
+:root{color-scheme:dark;--bg:#0b0c12;--panel:#12141d;--ink:#f5f4fa;--muted:#85889c;--line:rgba(255,255,255,.075)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}body{font-family:Arial,Helvetica,sans-serif}button{cursor:pointer}::selection{background:#b4f35a;color:#10120b}
