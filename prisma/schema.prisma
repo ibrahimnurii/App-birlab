@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  STAFF
+}
+
+enum LoyaltyProgramType {
+  POINTS_CASHBACK
+  STAMP_CARD
+  TIERED_MEMBERSHIP
+}
+
+enum PointsTransactionType {
+  EARN
+  REDEEM
+  ADJUST
+  EXPIRE
+}
+
+model Business {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String
+  voen        String   @unique
+  industry    String   @default("Retail")
+  brandColor  String   @default("#b4f35a")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+  customers   Customer[]
+  program     LoyaltyProgram?
+  campaigns   Campaign[]
+  rewards     Reward[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(OWNER)
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model LoyaltyProgram {
+  id        String             @id @default(cuid())
+  businessId String            @unique
+  business  Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  type      LoyaltyProgramType @default(POINTS_CASHBACK)
+  name      String             @default("Loyalty club")
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String
+  email       String?
+  phone       String
+  pointsBalance Int   @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  transactions PointsTransaction[]
+  @@unique([businessId, phone])
+  @@index([businessId, createdAt])
+}
+
+model PointsTransaction {
+  id         String                @id @default(cuid())
+  customerId String
+  customer   Customer              @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type       PointsTransactionType
+  points     Int
+  note       String?
+  createdAt  DateTime              @default(now())
+  @@index([customerId, createdAt])
+}
+
+model Campaign {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  status     String   @default("DRAFT")
+  startsAt   DateTime?
+  endsAt     DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@index([businessId, status])
+}
+
+model Reward {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  pointsCost Int
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@index([businessId, active])
+}
