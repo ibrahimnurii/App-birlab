@@ -11,11 +11,11 @@ export async function POST(request: Request) {
     const name = String(body.name ?? "").trim();
     const businessName = String(body.businessName ?? "").trim();
     const phone = String(body.phone ?? "").trim();
-    const voen = String(body.voen ?? "").replace(/\\D/g, "");
+    const voen = String(body.voen ?? "").replace(/\D/g, "");
     const email = String(body.email ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
 
-    if (!name || !businessName || !phone || !/^\\d{10}$/.test(voen) || !/^\\S+@\\S+\\.\\S+$/.test(email) || password.length < 8) {
+    if (!name || !businessName || !phone || !/^\d{10}$/.test(voen) || !/^\S+@\S+\.\S+$/.test(email) || password.length < 8) {
       return NextResponse.json({ error: "Please provide valid account and business details." }, { status: 400 });
     }
 
