@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
-import {ArrowLeft,Zap,Plus,Play,Pause,Mail,Gift,Clock3,Cake,ShoppingCart,Sparkles,Workflow,X,CheckCircle2} from "lucide-react";
+import {ArrowLeft,Zap,Plus,Play,Pause,Gift,ShoppingCart,Sparkles,Workflow,X} from "lucide-react";
 
 type Flow={id:number;name:string;trigger:string;audience:string;action:string;status:"Active"|"Paused"|"Draft";runs:number;description:string};
 const initial:Flow[]=[
@@ -12,14 +12,13 @@ const initial:Flow[]=[
 ];
 const templates=[
 {name:"Abandoned cart",trigger:"2 hours after cart is abandoned",audience:"Customers with an open cart",action:"Send reminder with a small incentive",description:"Recover customers who leave before checkout.",icon:ShoppingCart},
-{name:"Second purchase nudge",trigger:"3 days after first purchase",audience:"First-time buyers",action:"Send a second-purchase reward",description:"Turn first-time buyers into regular customers.",icon:RefreshIcon},
+{name:"Second purchase nudge",trigger:"3 days after first purchase",audience:"First-time buyers",action:"Send a second-purchase reward",description:"Turn first-time buyers into regular customers.",icon:Sparkles},
 {name:"VIP milestone",trigger:"When customer reaches VIP tier",audience:"Customers upgrading to VIP",action:"Unlock VIP reward and send congratulations",description:"Make loyalty milestones feel special.",icon:Gift}
 ];
-function RefreshIcon({size=15}:{size?:number}){return <Sparkles size={size}/>}
 export default function AutomationsPage(){
-const [flows,setFlows]=useState(initial),[open,setOpen]=useState(false),[editing,setEditing]=useState<Flow|null>(null),[notice,setNotice]=useState("");
+const [flows,setFlows]=useState(initial),[open,setOpen]=useState(false),[notice,setNotice]=useState("");
 const [name,setName]=useState(""),[trigger,setTrigger]=useState("When a customer joins"),[audience,setAudience]=useState("New members"),[action,setAction]=useState("Send a welcome message");
-function start(template?:typeof templates[number]){setEditing(null);setName(template?.name||"");setTrigger(template?.trigger||"When a customer joins");setAudience(template?.audience||"New members");setAction(template?.action||"Send a welcome message");setOpen(true);}
+function start(template?:typeof templates[number]){setName(template?.name||"");setTrigger(template?.trigger||"When a customer joins");setAudience(template?.audience||"New members");setAction(template?.action||"Send a welcome message");setOpen(true);}
 function save(){if(!name.trim()||!action.trim())return;setFlows(v=>[{id:Date.now(),name:name.trim(),trigger,audience,action,status:"Draft",runs:0,description:"Custom workflow configured in preview."},...v]);setOpen(false);setNotice("Workflow created as a draft. Delivery starts after backend integrations are connected.");}
 function toggle(id:number){setFlows(v=>v.map(f=>f.id===id?{...f,status:f.status==="Active"?"Paused":"Active"}:f));}
 return <main className="min-h-screen bg-[#0b0c12] px-5 py-7 text-[#f5f4fa] md:px-8 md:py-10"><div className="mx-auto max-w-[1300px]"><Link href="/dashboard" className="inline-flex items-center gap-2 text-[10px] text-[#85889c]"><ArrowLeft size={14}/> Workspace</Link><header className="mt-7 flex flex-wrap items-start justify-between gap-4"><div><div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[2px] text-[#ff9e66]"><Workflow size={13}/> Lifecycle marketing</div><h1 className="mt-2 text-3xl font-semibold tracking-[-1.5px] md:text-4xl">Automations<span className="text-[#b4f35a]">.</span></h1><p className="mt-2 max-w-2xl text-xs leading-6 text-[#85889c]">Set up customer journeys that respond to real events — from sign-up to repeat purchase.</p></div><button onClick={()=>start()} className="flex items-center gap-2 rounded-xl bg-[#b4f35a] px-4 py-3 text-[10px] font-bold text-[#14170c]"><Plus size={14}/> New workflow</button></header>
