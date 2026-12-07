@@ -50,6 +50,8 @@ model Business {
   program     LoyaltyProgram?
   campaigns   Campaign[]
   rewards     Reward[]
+  launchApplication LaunchApplication?
+  payments Payment[]
 }
 
 model User {
