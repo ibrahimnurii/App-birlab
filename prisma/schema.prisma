@@ -19,7 +19,7 @@ enum LoyaltyProgramType {
   TIERED_MEMBERSHIP
 }
 
-enum PointsTransactionType {
+enum LaunchApplicationStatus {\n  DRAFT\n  MATERIALS_SUBMITTED\n  IN_PROGRESS\n  READY_FOR_PAYMENT\n  PAID\n  PUBLISHED\n  CANCELED\n}\n\nenum PointsTransactionType {
   EARN
   REDEEM
   ADJUST
@@ -113,4 +113,4 @@ model Reward {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   @@index([businessId, active])
-}
+}\nmodel LaunchApplication {\n  id                    String   @id @default(cuid())\n  businessId            String   @unique\n  business              Business @relation(fields: [businessId], references: [id], onDelete: Cascade)\n  status                LaunchApplicationStatus @default(DRAFT)\n  appName               String?  @db.VarChar(191)\n  appDescription        String?  @db.Text\n  appIconUrl            String?  @db.VarChar(2048)\n  storeListingText      String?  @db.Text\n  privacyPolicyUrl      String?  @db.VarChar(2048)\n  requestedFeatures     Json?\n  materialsSubmittedAt DateTime?\n  executionStartsAt    DateTime?\n  targetPublishAt      DateTime?\n  setupFee             Int      @default(299)\n  monthlyFee           Int      @default(79)\n  paymentStatus        String   @default("UNPAID") @db.VarChar(32)\n  paymentReference     String?  @unique @db.VarChar(191)\n  paidAt               DateTime?\n  publishedAt          DateTime?\n  createdAt            DateTime @default(now())\n  updatedAt            DateTime @updatedAt\n  @@index([status, createdAt])\n}\n
